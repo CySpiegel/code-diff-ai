@@ -1,0 +1,36 @@
+stages:
+  - review
+
+ai-code-review:
+  stage: review
+  image: python:3.12-slim
+
+  # Run on merge requests and pushes to default branch
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git > /dev/null
+    - pip install -q requests
+    - git fetch origin --unshallow || true
+
+  script:
+    - |
+      if [ -n "$CI_MERGE_REQUEST_IID" ]; then
+        MODE="gitlab_mr"
+      else
+        MODE="git_diff"
+      fi
+
+      python git_review.py \
+        --mode "$MODE" \
+        --provider "${AI_PROVIDER:-openai_compat}" \
+        --model "${AI_MODEL:-gpt-4o-mini}" \
+        --api-key "${OPENAI_API_KEY}" \
+        --base "${CI_MERGE_REQUEST_DIFF_BASE_SHA:-HEAD~1}" \
+        --head "${CI_COMMIT_SHA:-HEAD}"
+
+  variables:
+    GIT_STRATEGY: clone
+    GIT_DEPTH: 0

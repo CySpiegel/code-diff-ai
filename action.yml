@@ -1,0 +1,38 @@
+name: "AI Code Review"
+description: "AI-powered code review that posts analysis on pull requests and pushes"
+author: "CySpiegel"
+
+branding:
+  icon: "code"
+  color: "blue"
+
+inputs:
+  provider:
+    description: "LLM provider: openai, openai_compat, or ollama"
+    required: false
+    default: "openai_compat"
+  model:
+    description: "Model name (e.g., gpt-4o-mini, gpt-4o, llama3.1:8b)"
+    required: true
+  endpoint:
+    description: "API endpoint base URL (defaults to OpenAI or localhost:11434 for Ollama)"
+    required: false
+    default: ""
+  api_key:
+    description: "API key for OpenAI-compatible providers (prefer using secrets)"
+    required: false
+    default: ""
+  timeout:
+    description: "HTTP timeout in seconds for LLM requests"
+    required: false
+    default: "180"
+
+runs:
+  using: "docker"
+  image: "Dockerfile"
+  env:
+    INPUT_PROVIDER: ${{ inputs.provider }}
+    INPUT_MODEL: ${{ inputs.model }}
+    INPUT_ENDPOINT: ${{ inputs.endpoint }}
+    INPUT_API_KEY: ${{ inputs.api_key }}
+    INPUT_TIMEOUT: ${{ inputs.timeout }}
